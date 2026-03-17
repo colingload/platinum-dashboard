@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Platinum Concrete Coatings — Sales Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700;1,800&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  /* ── Platinum Brand Colors (from logo) ── */
+  --purple:       #5a1f9e;   /* deep brand purple */
+  --purple-dark:  #3d1270;   /* darker purple */
+  --purple-mid:   #6b2db5;   /* mid purple */
+  --purple-light: #7c3fc8;   /* lighter purple for hovers */
+  --purple-dim:   rgba(90,31,158,0.25);
+
+  --navy:         #0f0a1a;   /* near-black bg */
+  --navy-mid:     #150e24;   /* card bg */
+  --navy-card:    #1a1130;   /* elevated card */
+  --navy-soft:    #221540;   /* border-adjacent surface */
+
+  --border:       #2d1d52;   /* purple-tinted border */
+  --border-hi:    #3d2870;   /* brighter border */
+
+  --orange:       #e85d20;   /* logo orange/red badge */
+  --orange-lt:    #f5762e;
+  --orange-dim:   rgba(232,93,32,0.15);
+
+  --white:        #ffffff;
+  --plat:         #e8e0f4;   /* off-white with purple tint */
+  --plat-dim:     #7a6da0;   /* muted purple-grey */
+  --plat-mid:     #a898cc;
+
+  --green:        #2ecc8a;
+  --green-dim:    rgba(46,204,138,0.1);
+  --blue:         #4a8fdf;
+  --blue-dim:     rgba(74,143,223,0.1);
+  --red:          #f05a6a;
+  --teal:         #26c0b0;
+  --yellow:       #f5c842;
+
+  --formula:      #7a6da0;
+  --input-clr:    #c4b8e8;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Open Sans', sans-serif;
+  background: var(--navy);
+  color: var(--plat);
+  min-height: 100vh;
+}
+
+/* ════════════════════════════════════════════
+   HEADER
+════════════════════════════════════════════ */
+.header {
+  height: 68px;
+  padding: 0 40px;
+  background: var(--purple-dark);
+  border-bottom: 3px solid var(--orange);
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 200;
+  box-shadow: 0 4px 30px rgba(0,0,0,0.6), 0 2px 0 rgba(90,31,158,0.4);
+}
+
+/* Logo lockup */
+.brand { display: flex; align-items: center; gap: 14px; }
+
+.logo-oval {
+  width: 54px; height: 40px; flex-shrink: 0;
+  background: #1a0a30;
+  border: 2px solid var(--purple-mid);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+  box-shadow: inset 0 0 12px rgba(90,31,158,0.5), 0 0 10px rgba(90,31,158,0.4);
+}
+
+/* Inline SVG logo recreation */
+.logo-svg { width: 48px; height: 35px; }
+
+.brand-text { display: flex; flex-direction: column; line-height: 1; }
+.brand-name {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 22px; font-weight: 900; font-style: italic;
+  color: var(--white);
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.4);
+}
+.brand-sub {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 9px; font-weight: 700;
+  letter-spacing: 0.26em; text-transform: uppercase;
+  color: var(--plat-mid);
+  margin-top: 2px;
+}
+.brand-since {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 8px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--orange-lt); opacity: 0.85;
+  margin-top: 2px;
+}
+
+.header-right { display: flex; align-items: center; gap: 14px; }
+
+.dash-badge {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 9px; font-weight: 700;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--plat-dim);
+  padding: 5px 12px;
+  border: 1px solid var(--border-hi);
+  border-radius: 4px;
+  background: rgba(0,0,0,0.2);
+}
+
+/* ── TABS ── */
+.tab-nav {
+  display: flex; gap: 2px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border-hi);
+  border-radius: 7px; padding: 3px;
+}
+.tab-btn {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 10px; font-weight: 800;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 7px 20px; border-radius: 5px;
+  border: none; cursor: pointer;
+  background: transparent; color: var(--plat-dim);
+  transition: all 0.18s;
+}
+.tab-btn:hover { color: var(--white); background: rgba(90,31,158,0.4); }
+.tab-btn.active {
+  background: var(--orange);
+  color: var(--white);
+  box-shadow: 0 2px 10px rgba(232,93,32,0.4);
+}
+
+/* ════════════════════════════════════════════
+   SUB-NAV
+════════════════════════════════════════════ */
+.sub-nav {
+  padding: 0 40px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px; min-height: 46px;
+  background: var(--navy-mid);
+}
+.sub-label {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 9px; font-weight: 700;
+  letter-spacing: 0.15em; text-transform: uppercase; color: var(--plat-dim);
+}
+select.ctrl-select {
+  font-family: 'Open Sans', sans-serif; font-size: 12px;
+  background: var(--navy-soft); color: var(--plat);
+  border: 1px solid var(--border-hi); border-radius: 5px;
+  padding: 5px 10px; outline: none; cursor: pointer; transition: border-color 0.15s;
+}
+select.ctrl-select:hover, select.ctrl-select:focus { border-color: var(--orange); }
+
+/* ════════════════════════════════════════════
+   MAIN LAYOUT
+════════════════════════════════════════════ */
+.main { padding: 30px 40px; display: flex; flex-direction: column; gap: 34px; }
+.tab-panel { display: none; flex-direction: column; gap: 34px; }
+.tab-panel.active { display: flex; }
+
+/* ── Section label ── */
+.section-label {
+  font-family: 'Montserrat', sans-serif; font-size: 9.5px; font-weight: 800;
+  letter-spacing: 0.22em; text-transform: uppercase; color: var(--orange-lt);
+  margin-bottom: 14px; display: flex; align-items: center; gap: 10px;
+}
+.section-label::before {
+  content: '';
+  width: 3px; height: 14px;
+  background: linear-gradient(180deg, var(--orange-lt), var(--orange));
+  border-radius: 2px; flex-shrink: 0;
+}
+.section-label::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--border-hi), transparent);
+}
+
+/* ════════════════════════════════════════════
+   STAT CARDS
+════════════════════════════════════════════ */
+.stat-row { display: flex; gap: 12px; flex-wrap: nowrap; }
+.stat-row .stat-card { flex: 1; min-width: 0; }
+.cols-4 { }
+.cols-3 { }
+.cols-5 { }
+
+.stat-card {
+  background: var(--navy-card);
+  border: 1px solid var(--border);
+  border-radius: 9px; padding: 14px 14px;
+  position: relative; overflow: hidden;
+  transition: border-color 0.2s, transform 0.15s;
+}
+.stat-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--purple-mid), transparent);
+}
+.stat-card:hover { transform: translateY(-1px); border-color: var(--border-hi); }
+
+.stat-card .s-label {
+  font-family: 'Montserrat', sans-serif; font-size: 9px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--plat-dim); margin-bottom: 8px;
+}
+.stat-card .s-value {
+  font-family: 'Montserrat', sans-serif; font-size: 18px; font-weight: 800;
+  color: var(--plat); line-height: 1;
+}
+.stat-card .s-sub { font-size: 10px; color: var(--plat-dim); margin-top: 5px; }
+
+.stat-card.orange-c {
+  background: var(--orange-dim);
+  border-color: rgba(232,93,32,0.35);
+}
+.stat-card.orange-c::before { background: linear-gradient(90deg,transparent,var(--orange),transparent); }
+.stat-card.orange-c .s-value { color: var(--orange-lt); }
+
+.stat-card.purple-c {
+  background: var(--purple-dim);
+  border-color: rgba(90,31,158,0.4);
+}
+.stat-card.purple-c::before { background: linear-gradient(90deg,transparent,var(--purple-light),transparent); }
+.stat-card.purple-c .s-value { color: #b390f0; }
+
+.stat-card.green-c {
+  background: var(--green-dim);
+  border-color: rgba(46,204,138,0.25);
+}
+.stat-card.green-c .s-value { color: var(--green); }
+
+.stat-card.blue-c {
+  background: var(--blue-dim);
+  border-color: rgba(74,143,223,0.25);
+}
+.stat-card.blue-c .s-value { color: var(--blue); }
+
+/* delta badges */
+.delta { display: inline-block; font-size: 9.5px; padding: 2px 6px; border-radius: 4px; font-weight: 600; margin-left: 3px; }
+.delta.up   { background: rgba(46,204,138,0.14); color: var(--green); }
+.delta.down { background: rgba(240,90,106,0.14); color: var(--red); }
+.delta.flat { background: rgba(107,90,153,0.2);  color: var(--plat-dim); }
+
+/* ════════════════════════════════════════════
+   TABLE
+════════════════════════════════════════════ */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--navy-card);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+table { width: auto; min-width: 100%; border-collapse: collapse; font-size: 12px; }
+
+thead th {
+  padding: 11px 14px; text-align: right;
+  font-family: 'Montserrat', sans-serif; font-size: 9px; font-weight: 800;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--plat-dim);
+  background: var(--navy-soft); border-bottom: 1px solid var(--border-hi);
+  white-space: nowrap;
+}
+thead th:first-child { text-align: left; padding-left: 20px; }
+thead th:nth-child(2) { text-align: left; }
+
+tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: rgba(90,31,158,0.07); }
+
+td { padding: 6px 10px; text-align: right; color: var(--plat); letter-spacing: 0.01em; }
+td:first-child {
+  text-align: left; padding-left: 16px;
+  font-family: 'Montserrat', sans-serif; font-size: 10.5px; font-weight: 600;
+  color: var(--plat); white-space: nowrap; min-width: 140px;
+}
+td:nth-child(2) {
+  text-align: left; font-size: 8.5px; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--plat-dim); min-width: 56px; width: 56px;
+}
+
+tr.type-input   td:nth-child(2) { color: var(--input-clr); opacity: 0.65; }
+tr.type-output  td:nth-child(2) { color: var(--orange-lt); opacity: 0.8; }
+tr.output-row   { background: rgba(232,93,32,0.06); }
+tr.output-row   td { color: var(--orange-lt); }
+tr.total-row    td { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--plat); border-top: 1px solid var(--border-hi); padding-top: 8px; padding-bottom: 8px; }
+tr.sgap         td { padding-top: 14px; border-top: 1px solid var(--border-hi); }
+
+td.fc  { color: var(--plat); }
+td.hi  { color: var(--orange-lt); font-weight: 600; }
+td.dim { color: var(--plat-dim); font-size: 11px; }
+
+/* editable inputs */
+input.cell-input {
+  background: rgba(200,195,220,0.13); border: 1px solid rgba(200,195,220,0.22);
+  color: #ddd8f0;
+  font-family: 'Open Sans', sans-serif; font-size: 11px; text-align: right;
+  width: 72px; outline: none; padding: 3px 7px; border-radius: 4px;
+  transition: background 0.15s, color 0.15s, border-color 0.15s; cursor: pointer;
+}
+input.cell-input:hover { background: rgba(200,195,220,0.2); border-color: rgba(200,195,220,0.36); color: #fff; }
+input.cell-input:focus { background: rgba(255,255,255,0.12); border-color: var(--orange); color: #fff; cursor: text; }
+
+/* rep name inputs in thead */
+input.rep-name-input {
+  background: transparent; border: none;
+  border-bottom: 1px dashed var(--border-hi);
+  color: var(--plat-dim);
+  font-family: 'Montserrat', sans-serif; font-size: 9px; font-weight: 800;
+  letter-spacing: 0.12em; text-transform: uppercase; text-align: right;
+  width: 100%; outline: none; padding: 2px 4px;
+  transition: border-color 0.15s, color 0.15s, background 0.15s; cursor: pointer;
+}
+input.rep-name-input:hover { border-color: var(--purple-light); color: var(--plat); }
+input.rep-name-input:focus { border-color: var(--orange); color: var(--orange-lt); background: var(--orange-dim); border-radius: 3px; }
+
+/* ════════════════════════════════════════════
+   CHARTS
+════════════════════════════════════════════ */
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chart-box {
+  background: var(--navy-card);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 20px 22px;
+}
+.chart-box h3 {
+  font-family: 'Montserrat', sans-serif; font-size: 9px; font-weight: 800;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--plat-dim);
+  margin-bottom: 14px; display: flex; align-items: center; gap: 7px;
+}
+.chart-box h3::before {
+  content: ''; width: 2px; height: 10px;
+  background: var(--orange); border-radius: 1px; flex-shrink: 0;
+}
+.chart-box canvas { max-height: 210px; }
+
+/* ════════════════════════════════════════════
+   PURPLE STRIPE ACCENT (top of page sections)
+════════════════════════════════════════════ */
+.stripe {
+  height: 3px;
+  background: linear-gradient(90deg, var(--purple-dark), var(--purple-light), var(--orange), var(--orange-lt));
+  margin: -30px -40px 30px;
+  opacity: 0.6;
+}
+/* ── DERIVED / PRODUCT HEADER ROWS ── */
+tr.derived-row td { font-size: 10.5px; }
+tr.derived-row td:first-child { color: var(--plat-dim); font-style: italic; padding-left: 30px; }
+tr.derived-row td.fc { color: #a87cf0; }
+tr.prod-hdr td { background: rgba(90,31,158,0.13); border-top: 1px solid var(--border-hi); }
+tr.prod-hdr td:first-child { font-family: 'Montserrat', sans-serif; font-size: 9.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--orange-lt); }
+
+/* ── GM% SLIDER ── */
+.gm-slider-wrap {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(90,31,158,0.18); border: 1px solid var(--border-hi);
+  border-radius: 20px; padding: 3px 10px 3px 8px;
+  cursor: pointer; transition: background 0.15s;
+}
+.gm-slider-wrap:hover { background: rgba(90,31,158,0.28); }
+.gm-pct-label {
+  font-family: 'Montserrat', sans-serif; font-size: 10px; font-weight: 800;
+  color: var(--orange-lt); white-space: nowrap; min-width: 34px; text-align: right;
+}
+input.gm-range {
+  -webkit-appearance: none; appearance: none;
+  width: 80px; height: 4px; border-radius: 2px; border: none; outline: none;
+  background: linear-gradient(90deg, var(--orange) var(--pct,50%), rgba(90,31,158,0.4) var(--pct,50%));
+  cursor: pointer;
+}
+input.gm-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--orange-lt); border: 2px solid var(--navy);
+  box-shadow: 0 0 4px rgba(232,93,32,0.6); cursor: pointer;
+  transition: transform 0.1s;
+}
+input.gm-range::-webkit-slider-thumb:hover { transform: scale(1.2); }
+input.gm-range::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--orange-lt); border: 2px solid var(--navy); cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<div class="header">
+  <div class="brand">
+
+    <!-- Logo mark: purple oval with city skyline & Platinum wordmark -->
+    <svg class="logo-svg" width="62" height="46" viewBox="0 0 62 46" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="ovalGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2a1060"/>
+          <stop offset="100%" stop-color="#0f0620"/>
+        </linearGradient>
+        <linearGradient id="purpBorder" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#7c3fc8"/>
+          <stop offset="100%" stop-color="#5a1f9e"/>
+        </linearGradient>
+      </defs>
+      <!-- Outer oval -->
+      <ellipse cx="31" cy="23" rx="30" ry="21.5" fill="url(#ovalGrad)" stroke="url(#purpBorder)" stroke-width="1.8"/>
+      <!-- City skyline silhouette -->
+      <g fill="#5a1f9e" opacity="0.7">
+        <rect x="9" y="18" width="4" height="10"/>
+        <rect x="10" y="14" width="2" height="4"/>
+        <rect x="14" y="16" width="5" height="12"/>
+        <rect x="15" y="12" width="3" height="4"/>
+        <rect x="20" y="14" width="4" height="14"/>
+        <rect x="21" y="10" width="2" height="4"/>
+        <rect x="25" y="17" width="3" height="11"/>
+        <rect x="29" y="15" width="6" height="13"/>
+        <rect x="30" y="11" width="4" height="4"/>
+        <rect x="36" y="17" width="4" height="11"/>
+        <rect x="41" y="16" width="5" height="12"/>
+        <rect x="47" y="19" width="4" height="9"/>
+      </g>
+      <!-- White arch/swoosh -->
+      <path d="M 5 28 Q 31 22 57 28" stroke="white" stroke-width="1.2" fill="none" opacity="0.5"/>
+      <!-- "P" letter -->
+      <text x="12" y="32" font-family="Georgia,serif" font-size="16" font-weight="900" font-style="italic" fill="white" opacity="0.9">P</text>
+      <!-- Stars decoration -->
+      <circle cx="52" cy="8" r="2" fill="#e85d20" opacity="0.9"/>
+      <circle cx="57" cy="13" r="1.5" fill="#e85d20" opacity="0.7"/>
+    </svg>
+
+    <div class="brand-text">
+      <div class="brand-name">Platinum</div>
+      <div class="brand-sub">Concrete Coatings</div>
+      <div class="brand-since">A division of ProPaint Systems · Est. 2001</div>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <span class="dash-badge">Sales Dashboard</span>
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="rep">Rep</button>
+      <button class="tab-btn" data-tab="team">Team</button>
+      <button class="tab-btn" data-tab="company">Company</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SUB-NAV ══ -->
+<div class="sub-nav" id="sub-nav"></div>
+
+<!-- ══ PRICING REFERENCE ══ -->
+<div id="pricing-bar" style="background:var(--navy-mid);border-bottom:1px solid var(--border);padding:0 40px;display:none">
+  <div style="display:flex;align-items:center;gap:0;cursor:pointer;user-select:none" onclick="togglePricing()">
+    <span style="font-family:'Montserrat',sans-serif;font-size:10px;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:var(--orange-lt);padding:10px 0">
+      Pricing Reference
+    </span>
+    <span id="pricing-chevron" style="margin-left:8px;font-size:11px;color:var(--orange-lt);transition:transform 0.2s;display:inline-block;transform:rotate(180deg)">▼</span>
+    <span style="margin-left:12px;font-size:9px;color:var(--plat-mid);letter-spacing:0.08em;text-transform:uppercase;font-family:'Montserrat',sans-serif;font-weight:600">Floor Coating · Wall Painting · Garage Shelving &nbsp;<span style="color:var(--plat-dim);font-weight:500">(click to open)</span></span>
+  </div>
+  <div id="pricing-content" style="display:block;padding-bottom:14px">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+
+      <!-- Floor Coating -->
+      <div style="background:var(--navy-card);border:1px solid var(--border);border-radius:8px;overflow:hidden">
+        <div style="background:rgba(232,93,32,0.12);border-bottom:1px solid var(--border);padding:8px 14px;font-family:'Montserrat',sans-serif;font-size:9px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:var(--orange-lt)">
+          Floor Coating — Typical Pricing
+        </div>
+        <table style="width:100%;font-size:11px;border-collapse:collapse">
+          <thead><tr>
+            <th style="text-align:left;padding:7px 14px;font-family:'Montserrat',sans-serif;font-size:8.5px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--plat-dim);border-bottom:1px solid var(--border)">Job Size</th>
+            <th style="text-align:left;padding:7px 14px;font-size:8.5px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--plat-dim);border-bottom:1px solid var(--border);font-family:'Montserrat',sans-serif">Sq Ft</th>
+            <th style="text-align:right;padding:7px 14px;font-size:8.5px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--plat-dim);border-bottom:1px solid var(--border);font-family:'Montserrat',sans-serif">Price Range</th>
+            <th style="text-align:right;padding:7px 14px;font-size:8.5px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--plat-dim);border-bottom:1px solid var(--border);font-family:'Montserrat',sans-serif">Avg $/sqft</th>
+          </tr></thead>
+          <tbody>
+            <tr style="border-bottom:1px solid var(--border)">
+              <td style="padding:7px 14px;color:var(--orange-lt);font-weight:600">1-Car Garage</td>
+              <td style="padding:7px 14px;color:var(--plat-dim)">200–400</td>
+              <td style="padding:7px 14px;text-align:right;color:var(--plat)">$2,500–$3,200</td>
+              <td style="padding:7px 14px;text-align:right;color:var(--green)">~$8.50</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border)">
+              <td style="padding:7px 14px;color:var(--orange-lt);font-weight:600">2-Car Garage</td>
+              <td style="padding:7px 14px;color:var(--plat-dim)">400–600</td>
+              <td style="padding:7px 14px;text-align:right;color:var(--plat)">$3,200–$4,800</td>
+              <td style="padding:7px 14px;text-align:right;color:var(--green)">~$8.00</td>
+            </tr>
+            <tr>
+              <td style="padding:7px 14px;color:var(--orange-lt);font-weight:600">3-Car Garage</td>
+              <td style="padding:7px 14px;color:var(--plat-dim)">600–1,000</td>
+              <td style="padding:7px 14px;text-align:right;color:var(--plat)">$4,800–$8,000</td>
+              <td style="padding:7px 14px;text-align:right;color:var(--green)">~$9.60</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="padding:8px 14px;background:rgba(0,0,0,0.2);font-size:10px;color:var(--plat-dim)">
+          Blended avg: <strong style="color:var(--orange-lt)">~$8–$9/sqft</strong> &nbsp;·&nbsp; Source: platinumconcretecoatings.net
+        </div>
+      </div>
+
+      <!-- Wall Painting -->
+      <div style="background:var(--navy-card);border:1px solid var(--border);border-radius:8px;overflow:hidden">
+        <div style="background:rgba(124,63,200,0.12);border-bottom:1px solid var(--border);padding:8px 14px;font-family:'Montserrat',sans-serif;font-size:9px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#b390f0">
+          Wall Painting — Pricing Reference
+        </div>
+        <div style="padding:14px;color:var(--plat-dim);font-size:11px;line-height:1.6">
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)">
+            <span>Typical range</span><span style="color:var(--plat)">$1–$4/sqft</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)">
+            <span>Premium / commercial</span><span style="color:var(--plat)">$4–$7/sqft</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0">
+            <span>Avg job (400 sqft)</span><span style="color:var(--plat)">~$1,200–$2,400</span>
+          </div>
+        </div>
+        <div style="padding:8px 14px;background:rgba(0,0,0,0.2);font-size:10px;color:var(--plat-dim)">
+          Blended avg: <strong style="color:#b390f0">~$3–$4/sqft</strong> &nbsp;·&nbsp; Update with actual job data
+        </div>
+      </div>
+
+      <!-- Garage Shelving -->
+      <div style="background:var(--navy-card);border:1px solid var(--border);border-radius:8px;overflow:hidden">
+        <div style="background:rgba(74,143,223,0.12);border-bottom:1px solid var(--border);padding:8px 14px;font-family:'Montserrat',sans-serif;font-size:9px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:var(--blue)">
+          Garage Shelving — Pricing Reference
+        </div>
+        <div style="padding:14px;color:var(--plat-dim);font-size:11px;line-height:1.6">
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)">
+            <span>Basic shelving</span><span style="color:var(--plat)">$80–$120/lin ft</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)">
+            <span>Premium / custom</span><span style="color:var(--plat)">$120–$200/lin ft</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0">
+            <span>Avg install (20 lin ft)</span><span style="color:var(--plat)">~$2,000–$3,000</span>
+          </div>
+        </div>
+        <div style="padding:8px 14px;background:rgba(0,0,0,0.2);font-size:10px;color:var(--plat-dim)">
+          Blended avg: <strong style="color:var(--blue)">~$120/lin ft</strong> &nbsp;·&nbsp; Update with actual job data
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ PANELS ══ -->
+<div class="main">
+  <div class="tab-panel active" id="panel-rep"></div>
+  <div class="tab-panel" id="panel-team"></div>
+  <div class="tab-panel" id="panel-company"></div>
+</div>
+
+<script>
+function togglePricing(){
+  const content=document.getElementById('pricing-content');
+  const chevron=document.getElementById('pricing-chevron');
+  const open=content.style.display==='none';
+  content.style.display=open?'block':'none';
+  chevron.style.transform=open?'rotate(180deg)':'rotate(0deg)';
+}
+
+// ════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════
+const reps = ['A','B','C','D','E'];
+const repNames = ['Rep A','Rep B','Rep C','Rep D','Rep E'];
+const years = ['2025','2026'];
+
+const repData = {
+  // Rep A — top performer, strong closer, high attach rate
+  A: {
+    '2025':{ sets:660, runs:594, grossSales:262, cancels:9,
+             floorJobs:244, floorRev:761000, floorSqft:158500,
+             wallJobs:68,   wallRev:49000,   wallSqft:27200,
+             shelvJobs:41,  shelvRev:243000, shelvLft:1312 },
+    '2026':{ sets:168, runs:151, grossSales:67, cancels:3,
+             floorJobs:62,  floorRev:195000, floorSqft:40300,
+             wallJobs:17,   wallRev:12400,   wallSqft:6800,
+             shelvJobs:10,  shelvRev:62000,  shelvLft:335 }
+  },
+  // Rep B — solid mid performer, consistent
+  B: {
+    '2025':{ sets:624, runs:543, grossSales:231, cancels:9,
+             floorJobs:214, floorRev:668000, floorSqft:139100,
+             wallJobs:54,   wallRev:39000,   wallSqft:21600,
+             shelvJobs:28,  shelvRev:166000, shelvLft:897 },
+    '2026':{ sets:156, runs:136, grossSales:58, cancels:2,
+             floorJobs:54,  floorRev:169000, floorSqft:35100,
+             wallJobs:13,   wallRev:9400,    wallSqft:5200,
+             shelvJobs:7,   shelvRev:41000,  shelvLft:222 }
+  },
+  // Rep C — mid performer, lower attach rate
+  C: {
+    '2025':{ sets:588, runs:505, grossSales:208, cancels:9,
+             floorJobs:191, floorRev:596000, floorSqft:124000,
+             wallJobs:38,   wallRev:27000,   wallSqft:15200,
+             shelvJobs:18,  shelvRev:107000, shelvLft:578 },
+    '2026':{ sets:144, runs:124, grossSales:52, cancels:2,
+             floorJobs:48,  floorRev:150000, floorSqft:31200,
+             wallJobs:10,   wallRev:7200,    wallSqft:4000,
+             shelvJobs:5,   shelvRev:30000,  shelvLft:162 }
+  },
+  // Rep D — newer rep, ramping up, lower close rate
+  D: {
+    '2025':{ sets:540, runs:432, grossSales:156, cancels:7,
+             floorJobs:142, floorRev:443000, floorSqft:92300,
+             wallJobs:25,   wallRev:18000,   wallSqft:10000,
+             shelvJobs:10,  shelvRev:59000,  shelvLft:319 },
+    '2026':{ sets:132, runs:106, grossSales:42, cancels:2,
+             floorJobs:38,  floorRev:119000, floorSqft:24700,
+             wallJobs:7,    wallRev:5100,    wallSqft:2800,
+             shelvJobs:3,   shelvRev:18000,  shelvLft:97 }
+  },
+  // Rep E — veteran, efficient, smaller territory, premium avg job size
+  E: {
+    '2025':{ sets:480, runs:446, grossSales:203, cancels:7,
+             floorJobs:190, floorRev:703000, floorSqft:127500,
+             wallJobs:47,   wallRev:34000,   wallSqft:18800,
+             shelvJobs:31,  shelvRev:184000, shelvLft:995 },
+    '2026':{ sets:120, runs:112, grossSales:51, cancels:2,
+             floorJobs:47,  floorRev:174000, floorSqft:31600,
+             wallJobs:12,   wallRev:8700,    wallSqft:4800,
+             shelvJobs:8,   shelvRev:47000,  shelvLft:254 }
+  }
+};
+
+// GM% targets — floor at 65% per client intel, wall/shelving estimated
+const gmPct = { floor: 0.65, wall: 0.55, shelv: 0.50 };
+
+function calc(r,yr){
+  const d=repData[r][yr];
+  const{sets,runs,cancels}=d;
+  const grossSales     = d.grossSales||0;
+
+  // Product inputs
+  const floorJobs = d.floorJobs||0;
+  const floorRev  = d.floorRev||0;
+  const floorSqft = d.floorSqft||0;
+  const wallJobs  = d.wallJobs||0;
+  const wallRev   = d.wallRev||0;
+  const wallSqft  = d.wallSqft||0;
+  const shelvJobs = d.shelvJobs||0;
+  const shelvRev  = d.shelvRev||0;
+  const shelvLft  = d.shelvLft||0;
+
+  // Sales metrics
+  const runRate        = sets>0?runs/sets:0;
+  const grossCloseRate = runs>0?grossSales/runs:0;
+  const cancelRate     = grossSales>0?cancels/grossSales:0;
+  const netSales       = grossSales-cancels;
+  const netCloseRate   = sets>0?netSales/sets:0;
+
+  // Revenue totals
+  const totalRev = floorRev+wallRev+shelvRev;
+  const slug     = sets>0?totalRev/sets:0;
+
+  // Derived metrics per product
+  const floorAvgJob  = floorJobs>0?floorRev/floorJobs:0;
+  const floorAvgSqft = floorSqft>0?floorRev/floorSqft:0;
+  const floorSqftJob = floorJobs>0?floorSqft/floorJobs:0;
+
+  const wallAvgJob   = wallJobs>0?wallRev/wallJobs:0;
+  const wallAvgSqft  = wallSqft>0?wallRev/wallSqft:0;
+  const wallSqftJob  = wallJobs>0?wallSqft/wallJobs:0;
+
+  const shelvAvgJob  = shelvJobs>0?shelvRev/shelvJobs:0;
+  const shelvAvgLft  = shelvLft>0?shelvRev/shelvLft:0;
+  const shelvLftJob  = shelvJobs>0?shelvLft/shelvJobs:0;
+
+  // Margins
+  const floorMrg = floorRev * gmPct.floor;
+  const wallMrg  = wallRev  * gmPct.wall;
+  const shelvMrg = shelvRev * gmPct.shelv;
+  const totalGM  = floorMrg+wallMrg+shelvMrg;
+  const gmSlug   = sets>0?totalGM/sets:0;
+
+  return{sets,runs,runRate,grossSales,grossCloseRate,cancels,cancelRate,
+    netSales,netCloseRate,
+    floorJobs,floorRev,floorSqft,floorAvgJob,floorAvgSqft,floorSqftJob,
+    wallJobs,wallRev,wallSqft,wallAvgJob,wallAvgSqft,wallSqftJob,
+    shelvJobs,shelvRev,shelvLft,shelvAvgJob,shelvAvgLft,shelvLftJob,
+    totalRev,slug,floorMrg,wallMrg,shelvMrg,totalGM,gmSlug};
+}
+
+function calcTeam(yr){
+  const all=reps.map(r=>calc(r,yr));
+  const sum=k=>all.reduce((s,d)=>s+(d[k]||0),0);
+  const floorJobs=sum('floorJobs'), floorRev=sum('floorRev'), floorSqft=sum('floorSqft');
+  const wallJobs=sum('wallJobs'),   wallRev=sum('wallRev'),   wallSqft=sum('wallSqft');
+  const shelvJobs=sum('shelvJobs'), shelvRev=sum('shelvRev'), shelvLft=sum('shelvLft');
+  const totalRev=floorRev+wallRev+shelvRev;
+  return{
+    sets:sum('sets'),runs:sum('runs'),
+    runRate:sum('runs')/sum('sets'),
+    grossSales:sum('grossSales'),
+    grossCloseRate:sum('grossSales')/sum('runs'),
+    cancels:sum('cancels'),
+    cancelRate:sum('cancels')/sum('grossSales'),
+    netSales:sum('netSales'),
+    netCloseRate:sum('netSales')/sum('sets'),
+    floorJobs,floorRev,floorSqft,
+    floorAvgJob:floorJobs>0?floorRev/floorJobs:0,
+    floorAvgSqft:floorSqft>0?floorRev/floorSqft:0,
+    floorSqftJob:floorJobs>0?floorSqft/floorJobs:0,
+    wallJobs,wallRev,wallSqft,
+    wallAvgJob:wallJobs>0?wallRev/wallJobs:0,
+    wallAvgSqft:wallSqft>0?wallRev/wallSqft:0,
+    wallSqftJob:wallJobs>0?wallSqft/wallJobs:0,
+    shelvJobs,shelvRev,shelvLft,
+    shelvAvgJob:shelvJobs>0?shelvRev/shelvJobs:0,
+    shelvAvgLft:shelvLft>0?shelvRev/shelvLft:0,
+    shelvLftJob:shelvJobs>0?shelvLft/shelvJobs:0,
+    totalRev,slug:sum('sets')>0?totalRev/sum('sets'):0,
+    floorMrg:floorRev*gmPct.floor,
+    wallMrg:wallRev*gmPct.wall,
+    shelvMrg:shelvRev*gmPct.shelv,
+    totalGM:floorRev*gmPct.floor+wallRev*gmPct.wall+shelvRev*gmPct.shelv,
+    gmSlug:sum('sets')>0?(floorRev*gmPct.floor+wallRev*gmPct.wall+shelvRev*gmPct.shelv)/sum('sets'):0,
+  };
+}
+
+// ════════════════════════════════════════════
+// FORMAT
+// ════════════════════════════════════════════
+const f={
+  pct:v=>(v*100).toFixed(1)+'%',
+  $:v=>'$'+Math.round(v).toLocaleString(),
+  $2:v=>'$'+Number(v).toFixed(2),
+  num:v=>Number.isInteger(v)?v:parseFloat(v).toFixed(1),
+  kw:v=>(+v).toFixed(1),
+};
+
+function dlt(a,b){
+  if(!a||a===0)return'';
+  const p=((b-a)/a)*100;
+  const cls=p>0?'up':p<0?'down':'flat';
+  return`<span class="delta ${cls}">${p>0?'+':''}${p.toFixed(1)}%</span>`;
+}
+
+function gmSlider(gk){
+  const pct=Math.round(gmPct[gk]*100);
+  const trackPct=((pct-30)/(80-30)*100).toFixed(1);
+  return`<span class="gm-slider-wrap">
+    <input class="gm-range" type="range" min="30" max="80" step="1" value="${pct}"
+      data-gk="${gk}" style="--pct:${trackPct}%"
+      oninput="onGmSlide(this)">
+    <span class="gm-pct-label" id="gm-lbl-${gk}">${pct}%</span>
+  </span>`;
+}
+
+function onGmSlide(el){
+  const gk=el.dataset.gk;
+  const val=+el.value;
+  gmPct[gk]=val/100;
+  const trackPct=((val-30)/(80-30)*100).toFixed(1);
+  el.style.setProperty('--pct',trackPct+'%');
+  document.querySelectorAll(`#gm-lbl-${gk}`).forEach(l=>l.textContent=val+'%');
+  saveToStorage();
+  if(activeTab==='rep')renderRep();
+  else if(activeTab==='team')renderTeam();
+  else renderCompany();
+}
+
+// ════════════════════════════════════════════
+// CHART SETUP — Purple/Orange palette
+// ════════════════════════════════════════════
+const CI={};
+function destroyChart(id){if(CI[id]){CI[id].destroy();delete CI[id];}}
+
+Chart.defaults.color='rgba(168,152,204,0.85)';
+Chart.defaults.font={family:'Open Sans',size:11};
+
+const gridClr='rgba(45,29,82,0.9)';
+
+const C={
+  orange:'rgba(232,93,32,0.85)',
+  orangeBright:'rgba(245,118,46,0.9)',
+  purple:'rgba(124,63,200,0.8)',
+  purpleDim:'rgba(90,31,158,0.5)',
+  blue:'rgba(74,143,223,0.8)',
+  green:'rgba(46,204,138,0.8)',
+  teal:'rgba(38,192,176,0.8)',
+  red:'rgba(240,90,106,0.8)',
+  dim:'rgba(122,109,160,0.4)',
+};
+const RCOLS=[C.orange,C.purple,C.blue,C.green,C.teal];
+
+function barC(id,labels,datasets,opts={}){
+  destroyChart(id);
+  const ctx=document.getElementById(id);
+  if(!ctx)return;
+  CI[id]=new Chart(ctx.getContext('2d'),{
+    type:'bar',data:{labels,datasets},
+    options:{
+      responsive:true,maintainAspectRatio:true,
+      plugins:{
+        legend:{display:datasets.length>1,labels:{boxWidth:10,padding:12,font:{size:10}}},
+        tooltip:{mode:'index',intersect:false,
+          backgroundColor:'rgba(15,10,26,0.96)',
+          borderColor:'rgba(90,31,158,0.5)',borderWidth:1}
+      },
+      scales:{
+        x:{grid:{color:gridClr},ticks:{font:{size:10}}},
+        y:{grid:{color:gridClr},ticks:{font:{size:10},
+          callback:v=>opts.$?'$'+v.toLocaleString():opts.pct?v+'%':v}},
+        ...(opts.y1?{y1:{position:'right',grid:{drawOnChartArea:false}}}:{})
+      },
+      ...(opts.extra||{})
+    }
+  });
+}
+
+function donutC(id,labels,data,colors){
+  destroyChart(id);
+  const ctx=document.getElementById(id);
+  if(!ctx)return;
+  CI[id]=new Chart(ctx.getContext('2d'),{
+    type:'doughnut',
+    data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:0,hoverOffset:7}]},
+    options:{
+      responsive:true,maintainAspectRatio:true,cutout:'68%',
+      plugins:{
+        legend:{position:'right',labels:{boxWidth:10,padding:12,font:{size:10}}},
+        tooltip:{backgroundColor:'rgba(15,10,26,0.96)',borderColor:'rgba(90,31,158,0.5)',borderWidth:1}
+      }
+    }
+  });
+}
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let activeTab='rep', selRep='A', yr1='2025', yr2='2026';
+
+// ════════════════════════════════════════════
+// ROW DEFINITIONS
+// ════════════════════════════════════════════
+const ROWS=[
+  {key:'sets',           label:'Sets',                      type:'input',   fmt:'num', ik:'sets'},
+  {key:'runs',           label:'Runs',                      type:'input',   fmt:'num', ik:'runs'},
+  {key:'runRate',        label:'Run Rate',                  type:'formula', fmt:'pct'},
+  {key:'grossSales',     label:'Gross Sales',               type:'input',   fmt:'num', ik:'grossSales'},
+  {key:'grossCloseRate', label:'Gross Close Rate',          type:'formula', fmt:'pct'},
+  {key:'cancels',        label:'Cancels',                   type:'input',   fmt:'num', ik:'cancels', gap:true},
+  {key:'cancelRate',     label:'Cancel Rate',               type:'formula', fmt:'pct'},
+  {key:'netSales',       label:'Net Sales',                 type:'formula', fmt:'num'},
+  {key:'netCloseRate',   label:'Net Close Rate',            type:'formula', fmt:'pct'},
+
+  // ── PRODUCTS — single row per product, 3 inputs: jobs / revenue / qty ──
+  {key:'floor',  label:'Floor Coating',      type:'prod', gap:true,
+    ik1:'floorJobs', lbl1:'# Jobs',
+    ik2:'floorRev',  lbl2:'Revenue ($)',
+    ik3:'floorSqft', lbl3:'Sq Ft',
+    revKey:'floorRev', fmtRev:'$'},
+  {key:'wall',   label:'Wall Painting',      type:'prod',
+    ik1:'wallJobs',  lbl1:'# Jobs',
+    ik2:'wallRev',   lbl2:'Revenue ($)',
+    ik3:'wallSqft',  lbl3:'Sq Ft',
+    revKey:'wallRev', fmtRev:'$'},
+  {key:'shelv',  label:'Garage Shelving',    type:'prod',
+    ik1:'shelvJobs', lbl1:'# Jobs',
+    ik2:'shelvRev',  lbl2:'Revenue ($)',
+    ik3:'shelvLft',  lbl3:'Lin Ft',
+    revKey:'shelvRev', fmtRev:'$'},
+
+  // ── TOTALS ──
+  {key:'totalRev',  label:'Total Revenue',    type:'formula', fmt:'$', total:true, gap:true},
+  {key:'slug',      label:'Slugging %',       type:'output',  fmt:'$', output:true},
+  {key:'gmSlug',    label:'GM Slugging %',     type:'output',  fmt:'$', output:true},
+
+  // ── MARGIN ──
+  {key:'floorMrg',  label:'Floor Coating Margin', type:'formula', fmt:'$', gap:true, gmKey:'floor'},
+  {key:'wallMrg',   label:'Wall Painting Margin',  type:'formula', fmt:'$', gmKey:'wall'},
+  {key:'shelvMrg',  label:'Shelving Margin',        type:'formula', fmt:'$', gmKey:'shelv'},
+  {key:'totalGM',   label:'Total GM Booked',        type:'formula', fmt:'$', total:true},
+];
+
+// ════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════
+function cellInput(r,yr,row){
+  const raw=row.pct?Math.round(repData[r][yr][row.ik]*100):repData[r][yr][row.ik];
+  return`<input class="cell-input" data-r="${r}" data-yr="${yr}" data-ik="${row.ik}" data-pct="${row.pct?1:0}" value="${raw}">`;
+}
+
+function prodCell(r, yr, row){
+  const v1 = repData[r][yr][row.ik1]||0;
+  const v2 = repData[r][yr][row.ik2]||0;
+  const v3 = repData[r][yr][row.ik3]||0;
+  const fmt2 = v => Math.round(v).toLocaleString();
+  const inp = (ik, val, prefix, w, alignRight=false, comma=false) => `
+    <span style="position:relative;display:inline-flex;align-items:center;flex-shrink:0">
+      <span style="position:absolute;left:7px;top:50%;transform:translateY(-50%);
+        font-size:9px;font-weight:800;color:var(--plat-dim);pointer-events:none;
+        letter-spacing:0.06em;font-family:'Montserrat',sans-serif;user-select:none">${prefix}</span>
+      <input class="cell-input" style="width:${w};padding-left:${alignRight?'6px':'22px'};padding-right:${alignRight?'8px':'6px'};text-align:${alignRight?'right':'left'}"
+        data-r="${r}" data-yr="${yr}" data-ik="${ik}" data-pct="0" value="${val}"
+        data-fmt="${comma?'comma':''}">
+    </span>`;
+  return `<span style="display:flex;gap:4px;justify-content:flex-end;align-items:center">
+    ${inp(row.ik1, v1,          '#',   '52px', false, false)}
+    ${inp(row.ik2, fmt2(v2),    '$',   '82px', false, true)}
+    ${inp(row.ik3, fmt2(v3),    'QTY', '76px', true,  true)}
+  </span>`;
+}
+
+function wireInputs(container){
+  container.querySelectorAll('input.cell-input').forEach(inp=>{
+    inp.addEventListener('change',e=>{
+      const{r,yr,ik,pct}=e.target.dataset;
+      let v=parseFloat(e.target.value.replace(/[%$,]/g,''));
+      if(isNaN(v))return;
+      if(pct==='1')v=v/100;
+      repData[r][yr][ik]=v;
+      // reformat with commas if flagged
+      if(e.target.dataset.fmt==='comma') e.target.value=Math.round(v).toLocaleString();
+      saveToStorage();
+      if(activeTab==='rep')renderRep();
+      else if(activeTab==='team')renderTeam();
+    });
+    inp.addEventListener('focus',e=>{
+      // strip commas on focus so editing is clean
+      if(e.target.dataset.fmt==='comma') e.target.value=e.target.value.replace(/,/g,'');
+      e.target.select();
+    });
+    inp.addEventListener('blur',e=>{
+      // restore comma formatting on blur
+      if(e.target.dataset.fmt==='comma'){
+        const v=parseFloat(e.target.value.replace(/,/g,''));
+        if(!isNaN(v)) e.target.value=Math.round(v).toLocaleString();
+      }
+    });
+  });
+  container.querySelectorAll('input.rep-name-input').forEach(inp=>{
+    inp.addEventListener('input',e=>{
+      repNames[+e.target.dataset.ri]=e.target.value||`Rep ${reps[+e.target.dataset.ri]}`;
+      saveToStorage();
+      const sel=document.getElementById('rep-sel');
+      if(sel)sel.innerHTML=reps.map((r,i)=>`<option value="${r}" ${r===selRep?'selected':''}>${repNames[i]}</option>`).join('');
+    });
+    inp.addEventListener('focus',e=>e.target.select());
+  });
+}
+
+// ════════════════════════════════════════════
+// SUB-NAV
+// ════════════════════════════════════════════
+function renderSubNav(){
+  const nav=document.getElementById('sub-nav');
+  if(activeTab==='rep'){
+    nav.innerHTML=`
+      <span class="sub-label">Select Rep</span>
+      <select class="ctrl-select" id="rep-sel">
+        ${reps.map((r,i)=>`<option value="${r}" ${r===selRep?'selected':''}>${repNames[i]}</option>`).join('')}
+      </select>`;
+    document.getElementById('rep-sel').addEventListener('change',e=>{selRep=e.target.value;renderRep();});
+  }else if(activeTab==='team'){
+    nav.innerHTML=`
+      <span class="sub-label">Year 1</span>
+      <select class="ctrl-select" id="sel-yr1">
+        ${years.map(y=>`<option value="${y}" ${y===yr1?'selected':''}>${y}</option>`).join('')}
+      </select>
+      <span class="sub-label" style="opacity:.4">vs</span>
+      <select class="ctrl-select" id="sel-yr2">
+        ${years.map(y=>`<option value="${y}" ${y===yr2?'selected':''}>${y}</option>`).join('')}
+      </select>`;
+    document.getElementById('sel-yr1').addEventListener('change',e=>{yr1=e.target.value;renderTeam();});
+    document.getElementById('sel-yr2').addEventListener('change',e=>{yr2=e.target.value;renderTeam();});
+  }else{
+    nav.innerHTML=`<span class="sub-label">Company-wide year-over-year performance</span>`;
+  }
+}
+
+// ════════════════════════════════════════════
+// REP TAB
+// ════════════════════════════════════════════
+function renderRep(){
+  const r=selRep,ri=reps.indexOf(r),name=repNames[ri];
+  const panel=document.getElementById('panel-rep');
+  const d24=calc(r,'2025'),d25=calc(r,'2026');
+  const t24=calcTeam('2025'),t25=calcTeam('2026'); // used for charts
+
+  const kpis=`
+    <div>
+      <div class="section-label">Performance Snapshot — ${name}</div>
+      <div class="stat-row cols-5">
+        <div class="stat-card orange-c">
+          <div class="s-label">Revenue 2026</div>
+          <div class="s-value">${f['$'](d25.totalRev)}</div>
+          <div class="s-sub">${dlt(d24.totalRev,d25.totalRev)} vs 2025</div>
+        </div>
+        <div class="stat-card green-c">
+          <div class="s-label">Gross Margin 2026</div>
+          <div class="s-value">${f['$'](d25.totalGM)}</div>
+          <div class="s-sub">${dlt(d24.totalGM,d25.totalGM)} vs 2025</div>
+        </div>
+        <div class="stat-card purple-c">
+          <div class="s-label">Slugging % 2026</div>
+          <div class="s-value">${f['$'](d25.slug)}</div>
+          <div class="s-sub">${dlt(d24.slug,d25.slug)} vs 2025</div>
+        </div>
+        <div class="stat-card green-c">
+          <div class="s-label">GM Slugging % 2026</div>
+          <div class="s-value">${f['$'](d25.gmSlug)}</div>
+          <div class="s-sub">${dlt(d24.gmSlug,d25.gmSlug)} vs 2025</div>
+        </div>
+        <div class="stat-card blue-c">
+          <div class="s-label">Net Close Rate 2026</div>
+          <div class="s-value">${f.pct(d25.netCloseRate)}</div>
+          <div class="s-sub">${dlt(d24.netCloseRate,d25.netCloseRate)} vs 2025</div>
+        </div>
+      </div>
+    </div>`;
+
+  const rows=ROWS.map(row=>{
+    const v24=d24[row.key]??0, v25=d25[row.key]??0;
+    const trCls=[
+      `type-${row.type==='prod'?'input':row.type}`,
+      row.output?'output-row':'', row.total?'total-row':'', row.gap?'sgap':''
+    ].filter(Boolean).join(' ');
+
+    if(row.type==='prod'){
+      return`<tr class="${trCls}">
+        <td>${row.label}</td>
+        <td>Input</td>
+        <td>${prodCell(r,'2025',row)}</td>
+        <td>${prodCell(r,'2026',row)}</td>
+      </tr>`;
+    }
+
+    let c24, c25, typeLabel;
+    if(row.type==='input'){
+      c24=cellInput(r,'2025',row); c25=cellInput(r,'2026',row); typeLabel='Input';
+    } else {
+      const sldr=row.gmKey?`&nbsp;${gmSlider(row.gmKey)}`:'';
+      c24=`<span class="fc">${f[row.fmt](v24)}</span>`;
+      c25=`<span class="fc">${f[row.fmt](v25)}</span>`;
+      typeLabel=`<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">${row.output?'Output':'Formula'}${sldr}</span>`;
+    }
+    return`<tr class="${trCls}">
+      <td>${row.label}</td>
+      <td>${typeLabel}</td>
+      <td>${c24}</td>
+      <td>${c25}</td>
+    </tr>`;
+  }).join('');
+
+  const table=`
+    <div>
+      <div class="section-label">Year-over-Year — ${name}</div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th></th><th></th>
+          <th><span style="font-size:13px;font-weight:900;color:var(--plat);letter-spacing:0.04em">2025</span><br><span style="font-weight:600;opacity:.7;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--plat-mid)"># Jobs &nbsp;·&nbsp; Revenue &nbsp;·&nbsp; Qty</span></th>
+          <th><span style="font-size:13px;font-weight:900;color:var(--orange-lt);letter-spacing:0.04em">2026</span><br><span style="font-weight:600;opacity:.7;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--plat-mid)"># Jobs &nbsp;·&nbsp; Revenue &nbsp;·&nbsp; Qty</span></th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </div>`;
+
+  const charts=`
+    <div>
+      <div class="section-label">Charts — ${name}</div>
+      <div class="chart-grid">
+        <div class="chart-box"><h3>Revenue — ${name} vs Team Avg</h3><canvas id="cr1"></canvas></div>
+        <div class="chart-box"><h3>Gross Margin — ${name} vs Team Avg</h3><canvas id="cr2"></canvas></div>
+        <div class="chart-box"><h3>Close Rate Year-over-Year</h3><canvas id="cr3"></canvas></div>
+        <div class="chart-box"><h3>Revenue Mix 2026</h3><canvas id="cr4"></canvas></div>
+      </div>
+    </div>`;
+
+  panel.innerHTML=kpis+table+charts;
+  wireInputs(panel);
+
+  const n=reps.length;
+  barC('cr1',['2025','2026'],[
+    {label:name,data:[d24.totalRev,d25.totalRev],backgroundColor:C.orange,borderRadius:5},
+    {label:'Team Avg',data:[t24.totalRev/n,t25.totalRev/n],backgroundColor:C.dim,borderRadius:5}
+  ],{$:true});
+  barC('cr2',['2025','2026'],[
+    {label:name,data:[d24.totalGM,d25.totalGM],backgroundColor:C.green,borderRadius:5},
+    {label:'Team Avg',data:[t24.totalGM/n,t25.totalGM/n],backgroundColor:C.dim,borderRadius:5}
+  ],{$:true});
+  barC('cr3',['2025','2026'],[
+    {label:`${name} Net Close%`,data:[+(d24.netCloseRate*100).toFixed(1),+(d25.netCloseRate*100).toFixed(1)],backgroundColor:C.purple,borderRadius:5},
+    {label:'Team Avg',data:[+(t24.netCloseRate*100).toFixed(1),+(t25.netCloseRate*100).toFixed(1)],backgroundColor:C.dim,borderRadius:5}
+  ],{pct:true});
+  donutC('cr4',['Floor Coating','Wall Painting','Shelving'],[d25.floorRev,d25.wallRev,d25.shelvRev],[C.orange,C.purple,C.blue]);
+}
+
+// ════════════════════════════════════════════
+// TEAM TAB
+// ════════════════════════════════════════════
+function renderTeam(){
+  const panel=document.getElementById('panel-team');
+  const all1=reps.map(r=>calc(r,yr1));
+  const all2=reps.map(r=>calc(r,yr2));
+  const t1=calcTeam(yr1),t2=calcTeam(yr2);
+
+  const kpis=`
+    <div>
+      <div class="section-label">Team Summary — ${yr1} vs ${yr2}</div>
+      <div class="stat-row cols-5">
+        <div class="stat-card orange-c">
+          <div class="s-label">Team Revenue ${yr2}</div>
+          <div class="s-value">${f['$'](t2.totalRev)}</div>
+          <div class="s-sub">${dlt(t1.totalRev,t2.totalRev)} vs ${yr1}</div>
+        </div>
+        <div class="stat-card green-c">
+          <div class="s-label">Team GM ${yr2}</div>
+          <div class="s-value">${f['$'](t2.totalGM)}</div>
+          <div class="s-sub">${dlt(t1.totalGM,t2.totalGM)} vs ${yr1}</div>
+        </div>
+        <div class="stat-card blue-c">
+          <div class="s-label">Net Sales ${yr2}</div>
+          <div class="s-value">${t2.netSales}</div>
+          <div class="s-sub">${dlt(t1.netSales,t2.netSales)} vs ${yr1}</div>
+        </div>
+        <div class="stat-card purple-c">
+          <div class="s-label">Avg Slugging ${yr2}</div>
+          <div class="s-value">${f['$'](t2.slug)}</div>
+          <div class="s-sub">${dlt(t1.slug,t2.slug)} vs ${yr1}</div>
+        </div>
+        <div class="stat-card green-c">
+          <div class="s-label">GM Slugging ${yr2}</div>
+          <div class="s-value">${f['$'](t2.gmSlug)}</div>
+          <div class="s-sub">${dlt(t1.gmSlug,t2.gmSlug)} vs ${yr1}</div>
+        </div>
+      </div>
+    </div>`;
+
+  const repColHdrs=reps.map((r,i)=>`<th><input class="rep-name-input" data-ri="${i}" value="${repNames[i]}"></th>`).join('');
+
+  const scoreRows=ROWS.map(row=>{
+    const trCls=[
+      `type-${row.type==='prod'?'input':row.type}`,
+      row.output?'output-row':'',row.total?'total-row':'',row.gap?'sgap':''
+    ].filter(Boolean).join(' ');
+    const typeLabel=row.type==='prod'||row.type==='input'?'Input':row.output?'Output':'Formula';
+
+    if(row.type==='prod'){
+      const cells2=reps.map(r=>`<td>${prodCell(r,yr2,row)}</td>`).join('');
+      const cells1=reps.map(r=>{
+        const v1=all1[reps.indexOf(r)][row.ik1]??0;
+        const v2=all1[reps.indexOf(r)][row.ik2]??0;
+        const v3=all1[reps.indexOf(r)][row.ik3]??0;
+        return`<td class="dim" style="font-size:10px;white-space:nowrap">${v1}|$${Math.round(v2/1000)}k|${v3.toLocaleString()}</td>`;
+      }).join('');
+      return`
+        <tr class="${trCls}"><td>${row.label}</td><td>${typeLabel}</td>${cells2}</tr>
+        <tr class="type-formula" style="opacity:.38"><td style="font-size:10px;color:var(--plat-dim)">${yr1}</td><td></td>${cells1}</tr>`;
+    }
+
+    const cells2=reps.map((r,i)=>{
+      if(row.type==='input') return`<td>${cellInput(r,yr2,row)}</td>`;
+      return`<td class="fc">${f[row.fmt](all2[i][row.key]??0)}</td>`;
+    }).join('');
+    const cells1=reps.map((r,i)=>`<td class="dim" style="font-size:10px">${f[row.fmt](all1[i][row.key]??0)}</td>`).join('');
+    const sldr=row.gmKey?`&nbsp;${gmSlider(row.gmKey)}`:'';
+    const typeLabelFull=`<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">${typeLabel}${sldr}</span>`;
+    return`
+      <tr class="${trCls}"><td>${row.label}</td><td>${typeLabelFull}</td>${cells2}</tr>
+      <tr class="type-formula" style="opacity:.38"><td style="font-size:10px;color:var(--plat-dim)">${yr1}</td><td></td>${cells1}</tr>`;
+  }).join('');
+
+  const table=`
+    <div>
+      <div class="section-label">Rep Scorecard — ${yr2} (${yr1} below in grey)</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th></th><th></th>${repColHdrs}</tr></thead>
+        <tbody>${scoreRows}</tbody>
+      </table></div>
+    </div>`;
+
+  const charts=`
+    <div>
+      <div class="section-label">Team Charts — ${yr1} vs ${yr2}</div>
+      <div class="chart-grid">
+        <div class="chart-box"><h3>Revenue by Rep</h3><canvas id="ct1"></canvas></div>
+        <div class="chart-box"><h3>Gross Margin by Rep</h3><canvas id="ct2"></canvas></div>
+        <div class="chart-box"><h3>Net Close Rate by Rep</h3><canvas id="ct3"></canvas></div>
+        <div class="chart-box"><h3>Slugging % by Rep</h3><canvas id="ct4"></canvas></div>
+      </div>
+    </div>`;
+
+  panel.innerHTML=kpis+table+charts;
+  wireInputs(panel);
+
+  barC('ct1',repNames,[
+    {label:yr1,data:all1.map(d=>d.totalRev),backgroundColor:C.dim,borderRadius:5},
+    {label:yr2,data:all2.map(d=>d.totalRev),backgroundColor:RCOLS,borderRadius:5}
+  ],{$:true});
+  barC('ct2',repNames,[
+    {label:yr1,data:all1.map(d=>d.totalGM),backgroundColor:C.dim,borderRadius:5},
+    {label:yr2,data:all2.map(d=>d.totalGM),backgroundColor:RCOLS,borderRadius:5}
+  ],{$:true});
+  barC('ct3',repNames,[
+    {label:yr1,data:all1.map(d=>+(d.netCloseRate*100).toFixed(1)),backgroundColor:C.dim,borderRadius:5},
+    {label:yr2,data:all2.map(d=>+(d.netCloseRate*100).toFixed(1)),backgroundColor:RCOLS,borderRadius:5}
+  ],{pct:true});
+  barC('ct4',repNames,[
+    {label:yr1,data:all1.map(d=>Math.round(d.slug)),backgroundColor:C.dim,borderRadius:5},
+    {label:yr2,data:all2.map(d=>Math.round(d.slug)),backgroundColor:RCOLS,borderRadius:5}
+  ],{$:true});
+}
+
+// ════════════════════════════════════════════
+// COMPANY TAB
+// ════════════════════════════════════════════
+function renderCompany(){
+  const panel=document.getElementById('panel-company');
+  const tots=years.map(yr=>calcTeam(yr));
+  const tA=tots[0], tB=tots[tots.length-1];
+  const yA=years[0], yB=years[years.length-1];
+
+  // ── KPI cards ──
+  const kpis=`
+    <div>
+      <div class="section-label">Company Overview — ${yA} → ${yB}</div>
+      <div class="stat-row cols-5">
+        <div class="stat-card orange-c">
+          <div class="s-label">Total Revenue ${yB}</div>
+          <div class="s-value">${f['$'](tB.totalRev)}</div>
+          <div class="s-sub">${dlt(tA.totalRev,tB.totalRev)} vs ${yA}</div>
+        </div>
+        <div class="stat-card green-c">
+          <div class="s-label">Total GM ${yB}</div>
+          <div class="s-value">${f['$'](tB.totalGM)}</div>
+          <div class="s-sub">${dlt(tA.totalGM,tB.totalGM)} vs ${yA}</div>
+        </div>
+        <div class="stat-card blue-c">
+          <div class="s-label">Net Sales ${yB}</div>
+          <div class="s-value">${tB.netSales}</div>
+          <div class="s-sub">${dlt(tA.netSales,tB.netSales)} vs ${yA}</div>
+        </div>
+        <div class="stat-card purple-c">
+          <div class="s-label">Slugging % ${yB}</div>
+          <div class="s-value">${f['$'](tB.slug)}</div>
+          <div class="s-sub">${dlt(tA.slug,tB.slug)} vs ${yA}</div>
+        </div>
+        <div class="stat-card green-c">
+          <div class="s-label">GM Slugging % ${yB}</div>
+          <div class="s-value">${f['$'](tB.gmSlug)}</div>
+          <div class="s-sub">${dlt(tA.gmSlug,tB.gmSlug)} vs ${yA}</div>
+        </div>
+      </div>
+    </div>`;
+
+  // ── CO_ROWS using same prod type as ROWS ──
+  const CO_ROWS=[
+    {key:'sets',         label:'Sets',              fmt:'num'},
+    {key:'runs',         label:'Runs',              fmt:'num'},
+    {key:'runRate',      label:'Run Rate',          fmt:'pct', gap:true},
+    {key:'grossSales',   label:'Gross Sales',       fmt:'num'},
+    {key:'grossCloseRate',label:'Gross Close Rate', fmt:'pct'},
+    {key:'cancels',      label:'Cancels',           fmt:'num'},
+    {key:'cancelRate',   label:'Cancel Rate',       fmt:'pct'},
+    {key:'netSales',     label:'Net Sales',         fmt:'num'},
+    {key:'netCloseRate', label:'Net Close Rate',    fmt:'pct'},
+    // Products — single row each
+    {type:'prod', label:'Floor Coating',      gap:true,
+      ik1:'floorJobs', lbl1:'# Jobs',
+      ik2:'floorRev',  lbl2:'Revenue',
+      ik3:'floorSqft', lbl3:'Sq Ft'},
+    {type:'prod', label:'Wall Painting',
+      ik1:'wallJobs',  lbl1:'# Jobs',
+      ik2:'wallRev',   lbl2:'Revenue',
+      ik3:'wallSqft',  lbl3:'Sq Ft'},
+    {type:'prod', label:'Garage Shelving',
+      ik1:'shelvJobs', lbl1:'# Jobs',
+      ik2:'shelvRev',  lbl2:'Revenue',
+      ik3:'shelvLft',  lbl3:'Lin Ft'},
+    // Totals
+    {key:'totalRev', label:'Total Revenue',         fmt:'$', total:true, gap:true},
+    {key:'slug',     label:'Slugging %',            fmt:'$', output:true},
+    {key:'gmSlug',   label:'GM Slugging %',         fmt:'$', output:true},
+    {key:'floorMrg', label:'Floor Coating Margin',  fmt:'$', gap:true, gmKey:'floor'},
+    {key:'wallMrg',  label:'Wall Painting Margin',  fmt:'$', gmKey:'wall'},
+    {key:'shelvMrg', label:'Shelving Margin',        fmt:'$', gmKey:'shelv'},
+    {key:'totalGM',  label:'Total GM Booked',        fmt:'$', total:true},
+  ];
+
+  const coRows=CO_ROWS.map(row=>{
+    const trCls=[row.output?'output-row':'', row.total?'total-row':'', row.gap?'sgap':''].filter(Boolean).join(' ');
+
+    if(row.type==='prod'){
+      const cells=tots.map((t,ti)=>{
+        const v1=t[row.ik1]||0, v2=t[row.ik2]||0, v3=t[row.ik3]||0;
+        const cls=ti===tots.length-1?'hi':'fc';
+        return`<td class="${cls}" style="white-space:nowrap;font-size:13px">
+          ${v1} jobs &nbsp;·&nbsp; ${f['$'](v2)} &nbsp;·&nbsp; ${v3.toLocaleString()} ${row.lbl3}
+        </td>`;
+      }).join('');
+      const vA=tA[row.ik2]||0, vB=tB[row.ik2]||0;
+      const chg=vA>0?((vB-vA)/vA*100):null;
+      const chgStr=chg!==null?`<span class="delta ${chg>0?'up':chg<0?'down':'flat'}">${chg>0?'+':''}${chg.toFixed(1)}%</span>`:'—';
+      return`<tr class="${trCls}"><td>${row.label}</td>${cells}<td>${chgStr}</td></tr>`;
+    }
+
+    const vals=tots.map(t=>t[row.key]||0);
+    const vA=vals[0], vB=vals[vals.length-1];
+    const chg=vA>0?((vB-vA)/vA*100):null;
+    const chgStr=chg!==null?`<span class="delta ${chg>0?'up':chg<0?'down':'flat'}">${chg>0?'+':''}${chg.toFixed(1)}%</span>`:'—';
+    const sldr=row.gmKey?`&nbsp;${gmSlider(row.gmKey)}`:'';
+    const labelCell=row.gmKey
+      ?`<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">${row.label}${sldr}</span>`
+      :row.label;
+    return`<tr class="${trCls}">
+      <td>${labelCell}</td>
+      ${vals.map((v,i)=>`<td class="${i===vals.length-1?'hi':'fc'}" style="font-size:14px">${f[row.fmt](v)}</td>`).join('')}
+      <td>${chgStr}</td>
+    </tr>`;
+  }).join('');
+
+  const table=`
+    <div>
+      <div class="section-label">Year-over-Year Company Data</div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th>Metric</th>
+          ${years.map(y=>`<th>${y}</th>`).join('')}
+          <th>Change</th>
+        </tr></thead>
+        <tbody>${coRows}</tbody>
+      </table></div>
+    </div>`;
+
+  const charts=`
+    <div>
+      <div class="section-label">Company Charts</div>
+      <div class="chart-grid">
+        <div class="chart-box"><h3>Total Revenue by Year</h3><canvas id="cc1"></canvas></div>
+        <div class="chart-box"><h3>Gross Margin by Year</h3><canvas id="cc2"></canvas></div>
+        <div class="chart-box"><h3>Revenue by Product (${yB})</h3><canvas id="cc3"></canvas></div>
+        <div class="chart-box"><h3>Revenue Mix (${yB})</h3><canvas id="cc4"></canvas></div>
+      </div>
+    </div>`;
+
+  panel.innerHTML=kpis+table+charts;
+
+  const yOColors=years.map((_,i)=>i===years.length-1?C.orange:C.dim);
+  const yGColors=years.map((_,i)=>i===years.length-1?C.green:C.dim);
+
+  barC('cc1',years,[{label:'Revenue',data:tots.map(t=>t.totalRev),backgroundColor:yOColors,borderRadius:5}],{$:true});
+  barC('cc2',years,[{label:'GM',data:tots.map(t=>t.totalGM),backgroundColor:yGColors,borderRadius:5}],{$:true});
+  barC('cc3',
+    ['Floor Coating','Wall Painting','Shelving'],
+    [{label:yB, data:[tB.floorRev,tB.wallRev,tB.shelvRev], backgroundColor:[C.orange,C.purple,C.blue], borderRadius:5},
+     {label:yA, data:[tA.floorRev,tA.wallRev,tA.shelvRev], backgroundColor:[C.orange+'66',C.purple+'66',C.blue+'66'], borderRadius:5}],
+    {$:true}
+  );
+  donutC('cc4',['Floor Coating','Wall Painting','Shelving'],[tB.floorRev,tB.wallRev,tB.shelvRev],[C.orange,C.purple,C.blue]);
+}
+
+// ════════════════════════════════════════════
+// LOCAL STORAGE PERSISTENCE
+// ════════════════════════════════════════════
+
+const LS_KEY = 'platinum_dashboard_v1';
+
+function saveToStorage(){
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({ repData, repNames, gmPct }));
+    showSavedBadge();
+  } catch(e){ console.warn('Storage save failed', e); }
+}
+
+function loadFromStorage(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return false;
+    const saved = JSON.parse(raw);
+    if(saved.repData){
+      // Merge saved values into repData (keeps default structure intact)
+      Object.keys(saved.repData).forEach(r=>{
+        if(repData[r]) Object.keys(saved.repData[r]).forEach(yr=>{
+          if(repData[r][yr]) Object.assign(repData[r][yr], saved.repData[r][yr]);
+        });
+      });
+    }
+    if(saved.repNames) saved.repNames.forEach((n,i)=>{ if(n) repNames[i]=n; });
+    if(saved.gmPct) Object.assign(gmPct, saved.gmPct);
+    return true;
+  } catch(e){ console.warn('Storage load failed', e); return false; }
+}
+
+function resetStorage(){
+  if(!confirm('Reset all data to defaults? This cannot be undone.')) return;
+  localStorage.removeItem(LS_KEY);
+  location.reload();
+}
+
+function showSavedBadge(){
+  const badge = document.getElementById('save-badge');
+  if(!badge) return;
+  badge.style.opacity='1';
+  setTimeout(()=>badge.style.opacity='0', 1800);
+}
+
+// ════════════════════════════════════════════
+// ROUTING
+// ════════════════════════════════════════════
+function switchTab(tab){
+  activeTab=tab;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(`panel-${tab}`).classList.add('active');
+  // Show pricing bar only on company tab
+  const pricingBar=document.getElementById('pricing-bar');
+  if(pricingBar) pricingBar.style.display=tab==='company'?'block':'none';
+  renderSubNav();
+  if(tab==='rep')renderRep();
+  else if(tab==='team')renderTeam();
+  else renderCompany();
+}
+
+document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+
+// Load saved data then init
+const hadSavedData = loadFromStorage();
+switchTab('rep');
+
+// Update sub-nav to show storage controls after render
+(function injectStorageControls(){
+  const nav = document.getElementById('sub-nav');
+  const ctrl = document.createElement('div');
+  ctrl.style.cssText='margin-left:auto;display:flex;align-items:center;gap:10px';
+  ctrl.innerHTML=`
+    <span id="save-badge" style="
+      font-family:'Montserrat',sans-serif;font-size:9px;font-weight:700;
+      letter-spacing:0.12em;text-transform:uppercase;
+      color:var(--green);opacity:0;transition:opacity 0.4s;
+      display:flex;align-items:center;gap:4px">
+      ✓ Saved
+    </span>
+    ${hadSavedData?`<span style="font-family:'Montserrat',sans-serif;font-size:8px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--plat-dim)">Custom data loaded</span>`:''}
+    <button onclick="resetStorage()" style="
+      font-family:'Montserrat',sans-serif;font-size:9px;font-weight:700;
+      letter-spacing:0.1em;text-transform:uppercase;
+      background:rgba(240,90,106,0.12);border:1px solid rgba(240,90,106,0.3);
+      color:var(--red);border-radius:5px;padding:5px 12px;cursor:pointer;
+      transition:background 0.15s"
+      onmouseover="this.style.background='rgba(240,90,106,0.22)'"
+      onmouseout="this.style.background='rgba(240,90,106,0.12)'">
+      ↺ Reset to Defaults
+    </button>`;
+  nav.appendChild(ctrl);
+})();
+</script>
+</body>
+</html>
